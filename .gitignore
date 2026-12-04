@@ -1,0 +1,10 @@
+*.dll
+*.pdb
+*.xml
+*.deps.json
+*.runtimeconfig.json
+staging/
+src/obj/
+.DS_Store
+Thumbs.db
+!ModConfig.json

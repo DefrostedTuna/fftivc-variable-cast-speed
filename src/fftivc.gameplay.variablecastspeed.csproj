@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>fftivc.gameplay.variablecastspeed</AssemblyName>
+    <OutputType>Library</OutputType>
+    <OutputPath>..\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Don't generate debug symbols (.pdb) for release builds -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Reloaded mod interfaces (provided by the Reloaded II loader at runtime, not shipped with mod) -->
+    <PackageReference Include="Reloaded.Mod.Interfaces" Version="2.5.0" ExcludeAssets="runtime" />
+
+    <!-- Reloaded Hooks interfaces (provides IReloadedHooks and Reloaded.Hooks.Definitions as transitive dep) -->
+    <PackageReference Include="Reloaded.SharedLib.Hooks" Version="1.9.0" />
+
+    <!-- FFT Ivalice Chronicles modloader interfaces -->
+    <PackageReference Include="fftivc.utility.modloader.Interfaces" Version="1.6.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\ModConfig.json">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\assets\abilities_by_job.json" />
+  </ItemGroup>
+
+  <!-- Remove unwanted files from the output directory after build -->
+  <Target Name="CleanOutput" AfterTargets="Build">
+    <!-- Remove Reloaded.Mod.Interfaces.dll (provided by the loader at runtime) -->
+    <Delete Files="$(OutputPath)Reloaded.Mod.Interfaces.dll" />
+    <!-- Remove all .pdb and .xml companion files -->
+    <ItemGroup>
+      <PdbFiles Include="$(OutputPath)*.pdb" />
+      <XmlFiles Include="$(OutputPath)*.xml" />
+    </ItemGroup>
+    <Delete Files="@(PdbFiles)" />
+    <Delete Files="@(XmlFiles)" />
+  </Target>
+
+</Project>

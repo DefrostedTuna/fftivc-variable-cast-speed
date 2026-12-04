@@ -1,0 +1,78 @@
+branches:
+  - master
+tagFormat: ${version}
+plugins:
+  - - "@semantic-release/commit-analyzer"
+    - releaseRules:
+        - type: chore
+          scope: bump
+          release: patch
+        - type: hotfix
+          release: patch
+        - type: revert
+          release: patch
+        - type: chore
+          scope: sync
+          release: false
+  - - "@semantic-release/release-notes-generator"
+    - preset: conventionalCommits
+      presetConfig:
+        types:
+          - type: feat
+            section: Features
+            effect: bump
+          - type: fix
+            section: Bug Fixes
+            effect: bump
+          - type: hotfix
+            section: Bug Fixes
+            effect: bump
+          - type: perf
+            section: Performance Improvements
+            effect: bump
+          - type: refactor
+            section: Codebase Refactors
+            effect: changelog
+          - type: docs
+            section: Documentation Changes
+            effect: changelog
+          - type: revert
+            section: Reverted Changes
+            effect: bump
+          - type: build
+            section: Build System Changes
+            effect: changelog
+          - type: ci
+            section: CI/CD Changes
+            effect: changelog
+          # This scoped entry must precede the general chore entry below.
+          # The release notes generator matches types in order and returns
+          # the first match, so a general chore entry would otherwise shadow this one.
+          - type: chore
+            scope: sync
+            effect: hidden
+          - type: chore
+            section: Miscellaneous Changes
+            effect: changelog
+          - type: style
+            effect: hidden
+          - type: test
+            effect: hidden
+      parserOpts:
+        referenceActions: []
+  - - "@semantic-release/changelog"
+    - changelogFile: CHANGELOG.md
+      changelogTitle: "# Changelog"
+  - - "@semantic-release/exec"
+    - prepareCmd: |
+        echo ${nextRelease.version} > VERSION.txt
+        sed -i 's/"ModVersion": "[^"]*"/"ModVersion": "${nextRelease.version}"/' ModConfig.json
+      successCmd: echo "released_version=${nextRelease.version}" >> $GITHUB_OUTPUT
+  - - "@semantic-release/git"
+    - message: "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
+      assets:
+        - CHANGELOG.md
+        - VERSION.txt
+        - ModConfig.json
+  - - "@semantic-release/github"
+    - successCommentCondition: "<% return !issue.title?.startsWith('chore(sync):'); %>"

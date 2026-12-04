@@ -1,0 +1,52 @@
+name: Build Mod
+
+on:
+  workflow_call:
+    inputs:
+      released_version:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-mod:
+    name: Build Mod
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        id: checkout-code
+        uses: actions/checkout@v4
+
+      - name: Build with Docker
+        id: build
+        run: |
+          chmod +x src/build.sh
+          ./src/build.sh
+
+      - name: Package mod files
+        id: package
+        run: |
+          mkdir -p mod-package/fftivc.gameplay.variablecastspeed
+          cp ModConfig.json mod-package/fftivc.gameplay.variablecastspeed/
+          cp fftivc.gameplay.variablecastspeed.dll mod-package/fftivc.gameplay.variablecastspeed/
+          cp fftivc.gameplay.variablecastspeed.deps.json mod-package/fftivc.gameplay.variablecastspeed/
+          cp fftivc.gameplay.variablecastspeed.runtimeconfig.json mod-package/fftivc.gameplay.variablecastspeed/
+          cp Reloaded.Hooks.Definitions.dll mod-package/fftivc.gameplay.variablecastspeed/
+          cp Reloaded.Hooks.ReloadedII.Interfaces.dll mod-package/fftivc.gameplay.variablecastspeed/
+          cp fftivc.utility.modloader.Interfaces.dll mod-package/fftivc.gameplay.variablecastspeed/
+          cd mod-package
+          zip -r ../fftivc.gameplay.variablecastspeed-${{ inputs.released_version }}.zip fftivc.gameplay.variablecastspeed
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fftivc.gameplay.variablecastspeed-${{ inputs.released_version }}
+          path: mod-package/
+
+      - name: Attach to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.released_version }}
+          files: fftivc.gameplay.variablecastspeed-${{ inputs.released_version }}.zip

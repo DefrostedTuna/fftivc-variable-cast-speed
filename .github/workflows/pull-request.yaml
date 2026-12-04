@@ -1,0 +1,26 @@
+name: Pull Request
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Verify Build
+    if: "!contains(github.event.pull_request.title, 'chore(sync):')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        id: checkout-code
+        uses: actions/checkout@v4
+
+      - name: Build with Docker
+        id: build
+        run: |
+          chmod +x src/build.sh
+          ./src/build.sh
